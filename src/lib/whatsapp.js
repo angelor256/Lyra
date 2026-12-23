@@ -12,3 +12,10 @@ export function buildOrderMessage(items, total, customer = {}) {
 }
 
 export const whatsappUrl = (phone, text) => `https://wa.me/${String(phone).replace(/\D/g, '')}?text=${encodeURIComponent(text)}`
+
+// Número de un cliente: si trae 8 dígitos se asume Costa Rica (506).
+export const normalizePhone = (phone, cc = '506') => {
+  const d = String(phone || '').replace(/\D/g, '')
+  return d.length === 8 ? cc + d : d
+}
+export const customerWhatsappUrl = (phone, text) => whatsappUrl(normalizePhone(phone), text)

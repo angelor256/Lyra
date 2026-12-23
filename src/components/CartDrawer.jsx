@@ -4,6 +4,7 @@ import { useCart } from '../store/CartContext'
 import { useShop } from '../store/ShopContext'
 import { money } from '../lib/format'
 import { buildOrderMessage, whatsappUrl } from '../lib/whatsapp'
+import { api } from '../lib/api'
 import Sparkle from './Sparkle'
 
 export default function CartDrawer() {
@@ -25,6 +26,10 @@ export default function CartDrawer() {
   const checkout = () => {
     const msg = buildOrderMessage(items, total, customer)
     window.open(whatsappUrl(whatsapp, msg), '_blank', 'noopener')
+    // Solo se guarda el contacto si el cliente marcó la casilla de aceptación.
+    if (customer.optin && (customer.phone || customer.email)) {
+      api.addSubscriber({ name: customer.name, phone: customer.phone || '', email: customer.email || '' }).catch(() => {})
+    }
   }
 
   return (
@@ -76,6 +81,23 @@ export default function CartDrawer() {
                 <label className="label" htmlFor="ca">Dirección de envío</label>
                 <input id="ca" className="input" value={customer.address} onChange={(e) => setCustomer({ ...customer, address: e.target.value })} autoComplete="street-address" />
               </div>
+              <details className="text-sm" open={!!customer.optin}>
+                <summary className="cursor-pointer text-xs uppercase tracking-wide2 text-ink-500">Recibir ofertas (opcional)</summary>
+                <div className="mt-3 space-y-3">
+                  <div>
+                    <label className="label" htmlFor="cp">WhatsApp</label>
+                    <input id="cp" className="input" inputMode="tel" placeholder="8888 7777" value={customer.phone || ''} onChange={(e) => setCustomer({ ...customer, phone: e.target.value })} autoComplete="tel" />
+                  </div>
+                  <div>
+                    <label className="label" htmlFor="ce">Correo</label>
+                    <input id="ce" type="email" className="input" value={customer.email || ''} onChange={(e) => setCustomer({ ...customer, email: e.target.value })} autoComplete="email" />
+                  </div>
+                  <label className="flex items-start gap-2 text-xs text-ink-500">
+                    <input type="checkbox" className="mt-0.5" checked={!!customer.optin} onChange={(e) => setCustomer({ ...customer, optin: e.target.checked })} />
+                    <span>Acepto que LYRA guarde mi número y correo para enviarme ofertas y novedades. Puedo pedir que me borren cuando quiera.</span>
+                  </label>
+                </div>
+              </details>
               <div className="flex items-baseline justify-between pt-1"><span className="text-xs uppercase tracking-wide2">Total</span><span className="font-display text-xl font-bold">{money(total)}</span></div>
               <button className="btn w-full !py-3.5 bg-[#25D366] text-ink hover:brightness-95" disabled={!ready || over} onClick={checkout}>
                 <MessageCircle className="h-4 w-4" /> Finalizar pedido por WhatsApp
