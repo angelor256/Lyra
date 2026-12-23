@@ -4,7 +4,7 @@ import { seedProducts } from '../data/seed'
 import { DEFAULT_SETTINGS } from '../data/constants'
 import { uid } from './format'
 
-const LS_P = 'lyra.products.v2'
+const LS_P = 'lyra.products.v3'
 const LS_S = 'lyra.settings.v2'
 const LS_A = 'lyra.admin.session'
 const LS_SUB = 'lyra.subscribers.v1'

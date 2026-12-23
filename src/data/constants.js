@@ -1,5 +1,5 @@
 export const SIZES = ['XS', 'S', 'M', 'L', 'XL']
-export const CATEGORIES = ['Leggings', 'Tops', 'Bras deportivos', 'Shorts', 'Chaquetas', 'Conjuntos']
+export const CATEGORIES = ['Leggings', 'Tops', 'Bras deportivos', 'Shorts', 'Chaquetas', 'Conjuntos', 'Pantalones', 'Enterizos']
 export const DISCIPLINES = ['Pilates', 'Gym', 'Running', 'Casual']
 export const SUPPORT_LEVELS = ['Bajo', 'Medio', 'Alto']
 export const COLOR_PRESETS = [
