@@ -14,6 +14,7 @@ import Dashboard from './pages/admin/Dashboard'
 import Products from './pages/admin/Products'
 import ProductForm from './pages/admin/ProductForm'
 import BannerManager from './pages/admin/BannerManager'
+import Customers from './pages/admin/Customers'
 
 function ScrollTop() { const { pathname } = useLocation(); useEffect(() => { window.scrollTo(0, 0) }, [pathname]); return null }
 
@@ -40,6 +41,7 @@ export default function App() {
           <Route path="productos/nuevo" element={<ProductForm />} />
           <Route path="productos/:id" element={<ProductForm />} />
           <Route path="banner" element={<BannerManager />} />
+          <Route path="clientes" element={<Customers />} />
         </Route>
       </Routes>
     </>

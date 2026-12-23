@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useNavigate, Link } from 'react-router-dom'
-import { LayoutDashboard, Megaphone, Package, LogOut, ExternalLink } from 'lucide-react'
+import { LayoutDashboard, Megaphone, Package, Users, LogOut, ExternalLink } from 'lucide-react'
 import { api } from '../../lib/api'
 import { isDemo } from '../../lib/supabase'
 import Logo from '../../components/Logo'
@@ -24,6 +24,7 @@ export default function AdminLayout() {
           <NavLink to="/admin" end className={link}><LayoutDashboard className="h-4 w-4" /><span className="hidden sm:inline">Resumen</span></NavLink>
           <NavLink to="/admin/productos" className={link}><Package className="h-4 w-4" /><span className="hidden sm:inline">Productos</span></NavLink>
           <NavLink to="/admin/banner" className={link}><Megaphone className="h-4 w-4" /><span className="hidden sm:inline">Banner</span></NavLink>
+          <NavLink to="/admin/clientes" className={link}><Users className="h-4 w-4" /><span className="hidden sm:inline">Clientes</span></NavLink>
         </nav>
         <div className="hidden p-4 text-xs text-white/50 md:absolute md:bottom-0 md:block md:w-full">
           <p className="truncate">{session.email}</p>

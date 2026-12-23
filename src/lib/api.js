@@ -7,6 +7,7 @@ import { uid } from './format'
 const LS_P = 'lyra.products.v2'
 const LS_S = 'lyra.settings.v2'
 const LS_A = 'lyra.admin.session'
+const LS_SUB = 'lyra.subscribers.v1'
 const read = (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb } catch { return fb } }
 const write = (k, v) => {
   try { localStorage.setItem(k, JSON.stringify(v)); return true }
@@ -57,7 +58,7 @@ export const api = {
     const { error } = await supabase.from('products').delete().eq('id', id)
     if (error) throw error
   },
-  async resetDemo() { localStorage.removeItem(LS_P); localStorage.removeItem(LS_S) },
+  async resetDemo() { localStorage.removeItem(LS_P); localStorage.removeItem(LS_S); localStorage.removeItem(LS_SUB) },
 
   async getSettings() {
     if (isDemo) {
@@ -93,6 +94,31 @@ export const api = {
     const { error } = await supabase.storage.from('product-images').upload(path, file)
     if (error) throw error
     return supabase.storage.from('product-images').getPublicUrl(path).data.publicUrl
+  },
+
+  // ---- Clientes que aceptaron recibir ofertas (lista de contactos)
+  async addSubscriber({ name = '', phone = '', email = '' }) {
+    const row = { name: name.trim(), phone: phone.replace(/\D/g, '') || null, email: email.trim().toLowerCase() || null }
+    if (!row.phone && !row.email) return
+    if (isDemo) {
+      const list = read(LS_SUB, [])
+      const dup = list.find((x) => (row.phone && x.phone === row.phone) || (row.email && x.email === row.email))
+      if (dup) return
+      list.unshift({ ...row, id: uid(), createdAt: Date.now() }); return write(LS_SUB, list)
+    }
+    const { error } = await supabase.from('subscribers').insert({ ...row, consent_at: new Date().toISOString() })
+    if (error && error.code !== '23505') throw error
+  },
+  async listSubscribers() {
+    if (isDemo) return read(LS_SUB, [])
+    const { data, error } = await supabase.from('subscribers').select('*').order('created_at', { ascending: false })
+    if (error) throw error
+    return data.map((r) => ({ id: r.id, name: r.name, phone: r.phone, email: r.email, createdAt: new Date(r.created_at).getTime() }))
+  },
+  async deleteSubscriber(id) {
+    if (isDemo) return write(LS_SUB, read(LS_SUB, []).filter((x) => x.id !== id))
+    const { error } = await supabase.from('subscribers').delete().eq('id', id)
+    if (error) throw error
   },
 
   // ---- Auth admin

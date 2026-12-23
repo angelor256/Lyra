@@ -47,5 +47,23 @@ insert into storage.buckets (id, name, public) values ('product-images','product
 create policy "img_read" on storage.objects for select using (bucket_id = 'product-images');
 create policy "img_write" on storage.objects for all using (bucket_id = 'product-images' and public.is_admin()) with check (bucket_id = 'product-images' and public.is_admin());
 
+-- Clientes que aceptaron recibir ofertas (lista de contactos, no son cuentas)
+create table if not exists public.subscribers (
+  id uuid primary key default gen_random_uuid(),
+  name text not null default '',
+  phone text,
+  email text,
+  consent_at timestamptz not null default now(),
+  created_at timestamptz not null default now(),
+  check (phone is not null or email is not null),
+  check (char_length(name) <= 120 and char_length(coalesce(phone,'')) <= 30 and char_length(coalesce(email,'')) <= 160)
+);
+create unique index if not exists subscribers_phone_key on public.subscribers (phone) where phone is not null;
+create unique index if not exists subscribers_email_key on public.subscribers (lower(email)) where email is not null;
+alter table public.subscribers enable row level security;
+-- Cualquier visitante puede anotarse; solo el admin puede ver, editar o borrar la lista.
+create policy "subscribers_insert" on public.subscribers for insert with check (true);
+create policy "subscribers_admin" on public.subscribers for all using (public.is_admin()) with check (public.is_admin());
+
 -- Después de crear tu usuario en Authentication > Users:
 -- insert into public.admins (user_id) values ('<UUID-DEL-USUARIO>');
